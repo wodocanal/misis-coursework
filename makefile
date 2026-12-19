@@ -12,3 +12,5 @@ configure:
 	cp .env.example .env
 clean:
 	docker compose down -v
+seed:
+	docker compose exec -T db psql -v ON_ERROR_STOP=1 -U $(POSTGRES_USER) -d $(POSTGRES_DB) < database/seed.sql
