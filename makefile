@@ -1,6 +1,6 @@
 .PHONY: run stop restart db configure clean seed
 
-include -.env
+-include .env
 
 run:
 	docker compose up -d
