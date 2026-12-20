@@ -14,3 +14,6 @@
 
 
 no ai slop пока что
+
+
+human slop

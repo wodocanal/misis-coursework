@@ -1,4 +1,6 @@
-include .env
+.PHONY: run stop restart db configure clean seed
+
+include -.env
 
 run:
 	docker compose up -d
@@ -10,6 +12,7 @@ db:
 	docker compose exec db psql -U $(POSTGRES_USER) -d $(POSTGRES_DB)
 configure:
 	cp .env.example .env
+	cp -n database/seed.example.sql database/seed.sql
 clean:
 	docker compose down -v
 seed:
