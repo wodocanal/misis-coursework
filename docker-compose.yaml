@@ -1,7 +1,7 @@
 name: "coursework"
 
 services:
-    db: 
+    database: 
         image: postgres:18
         # container_name: database
         # restart: unless-stopped
@@ -10,12 +10,33 @@ services:
             - pgdata:/var/lib/postgresql
             - ./database/init:/docker-entrypoint-initdb.d:ro
         ports:
-            - 127.0.0.1:5454:5432
+            - 127.0.0.1:5432:5432
         
         environment:
             POSTGRES_USER: ${POSTGRES_USER}
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
             POSTGRES_DB: ${POSTGRES_DB}
+    backend:
+        build:
+            context: ./src/backend
+            dockerfile: Dockerfile
+
+        volumes:
+            - ./src/backend:/app
+        
+        ports:
+            - 127.0.0.1:8000:8000
+
+        environment:
+            DB_HOST: database
+            DB_PORT: 5432
+            POSTGRES_USER: ${POSTGRES_USER}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+            POSTGRES_DB: ${POSTGRES_DB}
+        depends_on:
+            - database
+
+        command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 
 volumes:
     pgdata:

@@ -9,11 +9,12 @@ stop:
 restart:
 	docker compose restart
 db:	
-	docker compose exec db psql -U $(POSTGRES_USER) -d $(POSTGRES_DB)
+	docker compose exec database psql -U $(POSTGRES_USER) -d $(POSTGRES_DB)
 configure:
 	cp .env.example .env
+configure-seed:
 	cp -n database/seed.example.sql database/seed.sql
 clean:
 	docker compose down -v
 seed:
-	docker compose exec -T db psql -v ON_ERROR_STOP=1 -U $(POSTGRES_USER) -d $(POSTGRES_DB) < database/seed.sql
+	docker compose exec -T database psql -v ON_ERROR_STOP=1 -U $(POSTGRES_USER) -d $(POSTGRES_DB) < database/seed.sql
