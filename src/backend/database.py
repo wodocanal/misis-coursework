@@ -26,3 +26,7 @@ pool = AsyncConnectionPool(
     max_size = 10,
     open = False
 )
+
+async def get_db():
+    async with pool.connection() as conn:
+        yield conn
