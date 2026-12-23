@@ -5,7 +5,7 @@ from fastapi import Request
 from contextlib import asynccontextmanager
 
 from database import pool
-from routers import universities, faculties
+from routers import universities, faculties, departments
 
 
 @asynccontextmanager
@@ -23,6 +23,7 @@ router = APIRouter(prefix="/api/v1")
 
 router.include_router(universities.router)
 router.include_router(faculties.router)
+router.include_router(departments.router)
 
 app.include_router(router)
 

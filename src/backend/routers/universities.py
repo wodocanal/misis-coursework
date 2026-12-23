@@ -1,39 +1,43 @@
-from fastapi import APIRouter, HTTPException, Request
-
-from database import pool
-
+from fastapi import APIRouter, HTTPException, Request, Depends
+from database import get_db
 
 router = APIRouter(
     prefix="/universities",
     tags=["Universities"]
 )
 
-
 # получить список университетов
 @router.get("")
-async def get_universities():
-    async with pool.connection() as conn:
-        cur = await conn.execute("SELECT * FROM universities;")
-        result = await cur.fetchall()
-    return result
+async def get_universities(
+    conn = Depends(get_db, scope="function")
+    ):
+    cur = await conn.execute("SELECT * FROM universities;")
+    return await cur.fetchall()
 
 
-# получить посмотреть 
+# конкретный университет
 @router.get("/{university_id}")
-async def get_university(university_id: int):
-    async with pool.connection() as conn:
-        cur = await conn.execute(
-            "SELECT * FROM universities WHERE id = %s;",
-            (university_id,)
-            )
-        result = await cur.fetchone()
-        if result is None :
-            raise HTTPException(status_code=404, detail="University not foud")
+async def get_university(
+    university_id: int, 
+    conn = Depends(get_db, scope="function")
+    ):
+    
+    cur = await conn.execute(
+        "SELECT * FROM universities WHERE id = %s;",
+        (university_id,)
+    )
+    result = await cur.fetchone()
+    if result is None :
+        raise HTTPException(status_code=404, detail="University not found")
     return result
 
-
+# добавить университет
 @router.post("", status_code=201)
-async def create_university(request: Request):
+async def create_university(
+    request: Request, 
+    conn = Depends(get_db, scope="function")
+    ):
+    
     data = await request.json()
 
     if not isinstance(data, dict):
@@ -47,15 +51,12 @@ async def create_university(request: Request):
     short_name = data.get("short_name")
     city = data.get("city")
 
-    async with pool.connection() as conn:
-        cur = await conn.execute(
-            """
-            INSERT INTO universities (name, short_name, city)
-            VALUES (%s, %s, %s)
-            RETURNING id, name, short_name, city
-            """,
-            (name.strip(), short_name, city)
-        )
-        result = await cur.fetchone()
-    
-    return result
+    cur = await conn.execute(
+        """
+        INSERT INTO universities (name, short_name, city)
+        VALUES (%s, %s, %s)
+        RETURNING id, name, short_name, city
+        """,
+        (name.strip(), short_name, city)
+    )    
+    return await cur.fetchone()
