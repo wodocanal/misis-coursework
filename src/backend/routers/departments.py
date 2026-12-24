@@ -12,7 +12,20 @@ async def get_departments(
     faculty_id: int | None = None,
     conn = Depends(get_db, scope="function")
     ):
-    if university_id is None and faculty_id is None:
+    if university_id is not None and faculty_id is not None:
+        cur = await conn.execute("""
+        SELECT
+            d.id,
+            d.name AS department_name,
+            f.id AS faculty_id,
+            f.name AS faculty_name
+        FROM departments AS d
+        JOIN faculties AS f
+            ON f.id = d.faculty_id
+        WHERE f.university_id = %s AND f.id = %s
+        ORDER BY f.name, d.name;
+        """, (university_id, faculty_id))
+    elif university_id is None and faculty_id is None:
         cur = await conn.execute("SELECT * FROM departments;")
     elif faculty_id is None:
         cur = await conn.execute("""
