@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, sorter %}
+{% block title %}Закладки — СтудБаза{% endblock %}
+{% block content %}
+<div class="reading-column">
+  <div class="page-heading">
+    <div class="heading-text">
+      <h1>Закладки</h1>
+      <p>Записи, которые вы сохранили в этом браузере</p>
+    </div>
+    {% if posts %}<form method="get" class="toolbar-controls">{{ sorter(sort) }}</form>{% endif %}
+  </div>
+  {% if posts %}
+    {% include 'partials_posts.html' %}
+  {% else %}
+    <div class="empty-state">
+      <img src="{{ url_for('static', filename='study-cat.svg') }}" alt="" width="224" height="124">
+      <h2>Пока нет закладок</h2>
+      <p>Нажмите на значок закладки в углу записи, чтобы вернуться к ней перед парой.</p>
+      <a class="button" href="{{ url_for('feed') }}">Перейти в ленту {{ icon('arrow-right') }}</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

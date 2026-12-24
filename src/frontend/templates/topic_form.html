@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}Новый топик — СтудБаза{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Путь"><a href="{{ url_for('topics') }}">Топики</a>{{ icon('chevron-right') }}<span>Новый топик</span></nav>
+<div class="page-heading"><div class="heading-text"><h1>Новый топик</h1><p>Объедините записи по конкретной паре.</p></div></div>
+<div class="form-card">
+  <form method="post" class="fields">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+    {% for key, label, options in [('subject_id', 'Предмет', subjects), ('teacher_id', 'Преподаватель', teachers)] %}
+    <div class="field"><label for="{{ key }}">{{ label }}</label>
+      <div class="select-wrap"><select id="{{ key }}" name="{{ key }}" required>
+        <option value="">Выберите из списка</option>
+        {% for x in options %}<option value="{{ x.id }}" {% if request.form.get(key)|int == x.id %}selected{% endif %}>{{ x.name }}</option>{% endfor %}
+      </select>{{ icon('chevron-down') }}</div>
+    </div>
+    {% endfor %}
+    <div class="form-actions"><a class="button secondary" href="{{ url_for('topics') }}">Отмена</a><button class="button" type="submit">Создать топик {{ icon('arrow-right') }}</button></div>
+  </form>
+</div>
+{% endblock %}

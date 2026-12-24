@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from 'macros.html' import icon, avatar, save_button %}
+{% block title %}{{ item.title }} — СтудБаза{% endblock %}
+{% block content %}
+<nav class="breadcrumb detail-breadcrumb" aria-label="Путь"><a href="{{ url_for('topics') }}">Топики</a>{{ icon('chevron-right') }}<a href="{{ url_for('topics', subject=item.subject_id) }}">{{ item.subject }}</a>{{ icon('chevron-right') }}<a href="{{ url_for('topic', topic_id=item.topic_id) }}">{{ item.teacher }}</a></nav>
+<article class="detail">
+  <header class="detail-header">
+    <h1>{{ item.title }}</h1>
+    <div class="detail-meta">
+      <a class="author" href="{{ url_for('profile', user_id=item.user_id) }}">{{ avatar(item.author,item.user_id) }}<span class="author-text"><strong>{{ item.author }}</strong><small>{{ item.created_at|date }}</small></span></a>
+      <div class="post-actions">
+        {{ save_button(item, item.id in g.bookmarks, session.csrf_token) }}
+      </div>
+    </div>
+    <div class="post-context">{{ icon('folder-open') }} <a href="{{ url_for('topic', topic_id=item.topic_id) }}">{{ item.subject }}</a><span class="context-dot"></span><span>{{ item.teacher }}</span></div>
+  </header>
+  <div class="markdown detail-copy">{{ item.content|md }}</div>
+  <footer class="detail-footer"><a class="read-link" href="{{ url_for('topic', topic_id=item.topic_id) }}">{{ icon('arrow-left') }} К записям топика</a></footer>
+</article>
+{% endblock %}

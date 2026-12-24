@@ -1,0 +1,55 @@
+{% macro icon(name, size='') -%}
+<span aria-hidden="true" class="icon {{ size }}" style="--icon:url('{{ url_for('static', filename='icons/' ~ name ~ '.svg') }}')"></span>
+{%- endmacro %}
+
+{% macro avatar(name, id, size='') -%}
+<span class="avatar avatar-{{ id % 4 }} {{ size }}" aria-hidden="true">
+  {% if id in [1, 2, 3] %}<img src="{{ url_for('static', filename='avatars/' ~ id ~ '.svg') }}" width="36" height="36" alt="">
+  {% else %}{{ name[0]|upper }}{% endif %}
+</span>
+{%- endmacro %}
+
+{% macro subject_icon(name) -%}
+  {{ icon({'Алгоритмы':'code-xml', 'Физика':'atom', 'Математический анализ':'sigma', 'Базы данных':'database'}.get(name, 'book-open')) }}
+{%- endmacro %}
+
+{% macro subject_tone(id) -%}tone-{{ id % 5 }}{%- endmacro %}
+
+{% macro save_button(post, saved, token) -%}
+  {% set label = 'Убрать из закладок' if saved else 'Добавить в закладки' %}
+  <form class="save-form" method="post" action="{{ url_for('bookmark', post_id=post.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ token }}">
+    <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+    <input type="hidden" name="save" value="{{ 0 if saved else 1 }}">
+    <button class="icon-button save-button" type="submit" aria-pressed="{{ 'true' if saved else 'false' }}" aria-label="{{ label }}" title="{{ label }}">{{ icon('bookmark') }}</button>
+  </form>
+{%- endmacro %}
+
+{% macro sorter(sort) -%}
+<label class="compact-select sort">
+  {{ icon('arrow-up-narrow-wide' if sort == 'old' else 'arrow-down-wide-narrow') }}
+  <span class="sr-only">Сортировка</span>
+  <select name="sort" data-autosubmit>
+    <option value="new" {% if sort == 'new' %}selected{% endif %}>Сначала новые</option>
+    <option value="old" {% if sort == 'old' %}selected{% endif %}>Сначала старые</option>
+  </select>
+  {{ icon('chevron-down') }}
+</label>
+<noscript><button class="button secondary">Применить</button></noscript>
+{%- endmacro %}
+
+{% macro subject_select(subjects, selected) -%}
+<label class="compact-select subject-select"><span class="sr-only">Предмет</span>
+  <select name="subject" data-autosubmit>
+    <option value="">Все предметы</option>
+    {% for s in subjects %}<option value="{{ s.id }}" {% if s.id == selected %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+  </select>{{ icon('chevron-down') }}
+</label>
+{%- endmacro %}
+
+{% macro searchbox(q, placeholder, label) -%}
+<label class="search-field">
+  {{ icon('search') }}
+  <input type="search" name="q" value="{{ q }}" placeholder="{{ placeholder }}" aria-label="{{ label }}" autocomplete="off" enterkeyhint="search">
+</label>
+{%- endmacro %}

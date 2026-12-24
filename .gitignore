@@ -3,6 +3,7 @@
 !.env.example
 
 seed.sql
+seed.example.sql
 
 
 __pycache__/

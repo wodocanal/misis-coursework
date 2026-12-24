@@ -1,0 +1,81 @@
+{% from 'macros.html' import icon, avatar %}
+{% set is_auth = request.endpoint in ['login', 'register'] %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8fc">
+  <meta name="description" content="СтудБаза — конспекты и разборы задач от студентов. Ищите записи по теме, предмету или преподавателю и делитесь своими материалами.">
+  <title>{% block title %}СтудБаза{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='brand.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/golos-text-cyrillic-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='font.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='pages.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='motion.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body class="page-{{ request.endpoint or 'error' }}">
+<a class="skip-link" href="#main-content">К содержимому</a>
+<header class="site-header">
+  <div class="container topbar {{ 'auth-header' if is_auth }}">
+    <a class="brand" href="{{ url_for('feed') }}" translate="no">
+      <img src="{{ url_for('static', filename='brand.svg') }}" alt="" width="40" height="40">СтудБаза
+    </a>
+    {% if is_auth %}
+      <a class="plain-link" href="{{ url_for('feed') }}">{{ icon('arrow-left') }} К ленте</a>
+    {% else %}
+      <nav class="nav" aria-label="Разделы">
+        {% for page, glyph, label in [('feed','layers','Лента'), ('topics','folder-open','Топики'), ('bookmarks','bookmark','Закладки')] %}
+          {% set selected = active == page or (page == 'topics' and active == 'topic') %}
+          <a class="nav-link" href="{{ url_for(page) }}" {% if selected %}aria-current="page"{% endif %}>
+            {{ icon(glyph) }}<span>{{ label }}</span>
+            {% if selected %}<span class="tab-line" aria-hidden="true"></span>{% endif %}
+          </a>
+        {% endfor %}
+      </nav>
+      <div class="account">
+        {% if g.user %}
+          <a class="header-user" aria-label="Мой профиль — {{ g.user.name }}" href="{{ url_for('profile', user_id=g.user.id) }}" {% if active == 'profile' %}aria-current="page"{% endif %}>
+            {{ avatar(g.user.name,g.user.id) }}<span>{{ g.user.name }}</span>
+          </a>
+          <form method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+            <button class="icon-button" title="Выйти" aria-label="Выйти">{{ icon('log-out') }}</button>
+          </form>
+        {% else %}
+          <a class="login-link" href="{{ url_for('login', next=request.full_path.rstrip('?')) }}">{{ icon('user-round') }} Войти</a>
+        {% endif %}
+        {% if active != 'new' %}
+          {% set creating_topic = request.endpoint == 'topics' %}
+          {% set action_label = 'Новый топик' if creating_topic else 'Новая запись' %}
+          {% set current_topic = topic.id if topic else item.topic_id if item else none %}
+          <a class="button primary-action" aria-label="{{ action_label }}" href="{{ url_for('new_topic') if creating_topic else url_for('new_post', topic_id=current_topic) }}">
+            {{ icon('plus') }} <span>{{ action_label }}</span>
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</header>
+<main class="container main {{ 'narrow' if request.endpoint in ['edit_profile', 'new_topic'] }} {{ 'auth-main' if is_auth }}" id="main-content">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="messages" aria-live="polite">{% for category, message in messages %}
+      <div class="notice {{ 'notice-success' if category == 'success' else 'notice-error' }}" role="{{ 'status' if category == 'success' else 'alert' }}">
+        {{ icon('check' if category == 'success' else 'circle-alert') }}<span>{{ message }}</span>
+      </div>
+    {% endfor %}</div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<div class="toast" role="status" aria-live="polite"></div>
+{% if not is_auth %}
+<footer class="container site-footer">
+  <a href="{{ url_for('feed') }}">СтудБаза</a>
+  <a href="{{ url_for('topics') }}">Топики</a>
+  {% if not g.user %}<a href="{{ url_for('register') }}">Регистрация</a>{% endif %}
+</footer>
+{% endif %}
+</body>
+</html>

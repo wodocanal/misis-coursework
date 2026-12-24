@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from 'macros.html' import icon, searchbox, subject_tone, subject_icon %}
+{% block title %}Топики — СтудБаза{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div class="heading-text"><h1>Топики <span class="count">{{ topics|length }}</span></h1><p>Выберите топик, чтобы посмотреть все его записи.</p></div>
+</div>
+<form class="directory-filter" method="get" role="search" action="{{ url_for('topics') }}">
+  <div class="topic-filters">
+    {% for key, label, placeholder, options, selected in fields %}
+      <label>{{ label }}
+        <span class="compact-select">
+          <select name="{{ key }}" data-autosubmit {% if not options %}disabled{% endif %}>
+            <option value="">{{ placeholder if options else 'Нет вариантов' }}</option>
+            {% for option in options %}
+              <option value="{{ option.id }}" title="{{ option.name }}" {% if option.id == selected %}selected{% endif %}>{{ option.short_name or option.name }}</option>
+            {% endfor %}
+          </select>
+          {{ icon('chevron-down') }}
+        </span>
+      </label>
+    {% endfor %}
+  </div>
+  {{ searchbox(q, 'Топик или преподаватель…', 'Поиск топиков') }}
+  <button class="button" type="submit">Найти</button>
+  {% if filtered %}<a class="plain-link" href="{{ url_for('topics') }}">Сбросить</a>{% endif %}
+</form>
+{% if topics %}
+<div class="directory">
+  <div class="directory-head" aria-hidden="true"><span>Предмет</span><span>Преподаватель</span><span>Записи</span><span></span></div>
+  {% for t in topics %}
+  <a class="directory-row" href="{{ url_for('topic', topic_id=t.id) }}">
+    <span class="directory-title"><span class="topic-symbol {{ subject_tone(t.subject_id) }}">{{ subject_icon(t.subject) }}</span><span><strong>{{ t.subject }}</strong></span></span>
+    <span class="directory-teacher">{{ t.teacher }}</span>
+    <span class="directory-count"><strong>{{ t.post_count }}</strong><span class="sr-only">{{ (t.post_count|plural(['запись','записи','записей'])).split(' ',1)[1] }}</span><span class="mobile-count-label" aria-hidden="true">{{ (t.post_count|plural(['запись','записи','записей'])).split(' ',1)[1] }}</span></span>
+    <span class="directory-arrow">{{ icon('chevron-right') }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><span class="empty-icon">{{ icon('folder-open') }}</span><h2>Топики не найдены</h2><p>Измените поиск или создайте новый топик.</p><a class="button secondary" href="{{ url_for('topics') }}">Сбросить фильтры</a></div>
+{% endif %}
+{% endblock %}

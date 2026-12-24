@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}{{ 'Регистрация' if register else 'Вход' }} — СтудБаза{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>{{ 'Создать аккаунт' if register else 'Войти в СтудБазу' }}</h1>
+  <p class="auth-description">{{ 'Создавайте топики и делитесь учебными материалами.' if register else 'Войдите, чтобы публиковать записи и создавать топики.' }}</p>
+  <form method="post" class="fields">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}"><input type="hidden" name="next" value="{{ next_url }}">
+    {% if register %}<label class="field">ФИО<input name="full_name" required maxlength="150" autocomplete="name" value="{{ request.form.get('full_name','') }}" placeholder="Ваше имя"></label>{% endif %}
+    <label class="field">Логин<input name="username" spellcheck="false" autocapitalize="none" required maxlength="32" {% if register %}minlength="4"{% endif %} autocomplete="username" value="{{ request.form.get('username','') }}" placeholder="Ваш логин"></label>
+    {% if register %}<label class="field">Почта<input type="email" name="mail" required autocomplete="email" value="{{ request.form.get('mail','') }}" placeholder="student@example.com"></label>
+    <label class="field">Вуз <span class="optional">необязательно</span><input name="university" maxlength="300" value="{{ request.form.get('university','') }}" placeholder="Например, НИТУ МИСИС"></label>{% endif %}
+    <label class="field">Пароль<input type="password" name="password" required {% if register %}minlength="8" maxlength="20" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %} placeholder="{{ '8–20 символов, буквы и цифры' if register else 'Введите пароль' }}"></label>
+    <button type="submit" class="button full">{{ 'Зарегистрироваться' if register else 'Войти' }} {{ icon('arrow-right') }}</button>
+  </form>
+  {% if register %}<p class="auth-switch">Есть аккаунт? <a href="{{ url_for('login', next=next_url) }}">Войти</a></p>
+  {% else %}<p class="auth-switch">Нет аккаунта? <a href="{{ url_for('register', next=next_url) }}">Зарегистрироваться</a></p>
+  {% endif %}
+</div>
+{% endblock %}

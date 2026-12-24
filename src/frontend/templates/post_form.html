@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}{{ 'Редактирование записи' if post else 'Новая запись' }} — СтудБаза{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Путь"><a href="{{ url_for('feed') }}">Лента</a>{{ icon('chevron-right') }}<span>{{ 'Редактирование' if post else 'Новая запись' }}</span></nav>
+<div class="page-heading editor-heading"><div class="heading-text"><h1>{{ 'Редактирование записи' if post else 'Новая запись' }}</h1><p>Добавьте конспект, разбор задачи или заметку к паре.</p></div></div>
+<form method="post" class="compose-form">
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+  <div class="compose-fields">
+    <label class="field">Заголовок<input name="title" required maxlength="255" value="{{ request.form.get('title', post.title if post else '') }}" placeholder="Название записи"></label>
+    <div class="field"><label for="topic_id">Топик</label><div class="select-wrap"><select id="topic_id" name="topic_id" required>
+    <option value="">Выберите топик</option>{% for t in topics %}<option value="{{ t.id }}" {% if selected == t.id %}selected{% endif %}>{{ t.subject }} — {{ t.teacher }}</option>{% endfor %}</select>{{ icon('chevron-down') }}</div><a class="helper-link" href="{{ url_for('new_topic') }}">{{ icon('plus') }} Создать новый топик</a></div>
+  </div>
+  <div class="compose-editor">
+    <section class="edit-pane">
+      <div class="pane-title"><label for="content">Текст записи</label><span>Markdown</span></div>
+      <div class="editor-tools" role="group" aria-label="Форматирование Markdown">
+        {% for mark, name, label in [('bold','bold','Жирный'),('italic','italic','Курсив'),('heading','heading-2','Заголовок'),('list','list','Список'),('quote','quote','Цитата'),('code','code-xml','Код'),('link','link','Ссылка')] %}<button type="button" class="icon-button" data-mark="{{ mark }}" aria-label="{{ label }}" title="{{ label }}">{{ icon(name) }}</button>{% endfor %}
+      </div>
+      <textarea id="content" name="content" required maxlength="10000" rows="10" placeholder="Напишите ваш конспект…">{{ request.form.get('content', post.content if post else '') }}</textarea>
+      <div class="editor-foot"><span>Поддерживаются списки, заголовки, ссылки, таблицы и код.</span><span id="character-count" class="tabular">0 / 10000</span></div>
+    </section>
+    <section class="preview-pane" aria-label="Предпросмотр Markdown">
+      <div class="pane-title"><span>{{ icon('eye') }} Предпросмотр</span><span id="preview-status" aria-live="polite"></span></div>
+      <div id="preview" class="markdown preview"><span class="preview-empty">Здесь появится отформатированный текст.</span></div>
+    </section>
+  </div>
+  <div class="form-actions"><a class="button secondary" href="{{ url_for('post_detail', post_id=post.id) if post else url_for('topic', topic_id=selected) if selected else url_for('feed') }}">Отмена</a><button type="submit" class="button">{{ 'Сохранить' if post else 'Опубликовать' }} {{ icon('arrow-right') }}</button></div>
+</form>
+<script src="{{ url_for('static', filename='editor.js') }}" defer></script>
+{% endblock %}

@@ -1,4 +1,4 @@
-.PHONY: run stop restart db configure clean seed
+.PHONY: run stop restart db configure configure-seed clean seed
 
 -include .env
 
@@ -11,9 +11,12 @@ restart:
 db:	
 	docker compose exec database psql -U $(POSTGRES_USER) -d $(POSTGRES_DB)
 configure:
-	cp .env.example .env
+	@if [ ! -e .env ]; then \
+		password=$$(openssl rand -hex 24) && \
+		(umask 077; sed "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$$password/" .env.example > .env); \
+	fi
 configure-seed:
-	cp -n database/seed.example.sql database/seed.sql
+	@if [ -f database/seed.example.sql ]; then cp -n database/seed.example.sql database/seed.sql; else touch database/seed.sql; fi
 clean:
 	docker compose down -v
 seed:

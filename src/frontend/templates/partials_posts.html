@@ -1,0 +1,21 @@
+{% from 'macros.html' import icon, avatar, subject_icon, subject_tone, save_button %}
+<section class="posts" aria-label="Записи">
+{% for p in posts %}
+  <article class="post" id="post-{{ p.id }}">
+    <header class="post-header">
+      <a class="subject-tag {{ subject_tone(p.subject_id) }}" href="{{ url_for('feed', subject=p.subject_id) }}">{{ subject_icon(p.subject) }}{{ p.subject }}</a>
+      <a class="lesson" href="{{ url_for('topic', topic_id=p.topic_id) }}" title="{{ p.teacher }}">{{ p.teacher }}</a>
+      <div class="post-actions">
+        {{ save_button(p, p.id in g.bookmarks, session.csrf_token) }}
+      </div>
+    </header>
+    <h2 class="post-title"><a href="{{ url_for('post_detail', post_id=p.id) }}">{{ p.title }}</a></h2>
+    <p class="post-copy">{{ p.content|md|striptags|truncate(320, true, '…') }}</p>
+    <footer class="post-footer">
+      <a class="author" href="{{ url_for('profile', user_id=p.user_id) }}" title="{{ '@' ~ p.username }}">{{ avatar(p.author,p.user_id) }}<strong>{{ p.author }}</strong></a>
+      <time datetime="{{ p.created_at|replace(' ', 'T') }}">{{ p.created_at|short_date }}</time>
+      <a class="read-link" href="{{ url_for('post_detail', post_id=p.id) }}" aria-label="Читать: {{ p.title }}">Читать {{ icon('arrow-right') }}</a>
+    </footer>
+  </article>
+{% endfor %}
+</section>

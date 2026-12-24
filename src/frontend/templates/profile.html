@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, avatar %}
+{% block title %}{{ user.name }} — СтудБаза{% endblock %}
+{% block content %}
+<div class="profile-card">
+  <div class="profile-identity">
+    {{ avatar(user.name,user.id,'avatar-large') }}
+    <div class="profile-info"><h1>{{ user.name }}</h1><div class="profile-meta">@{{ user.username }}{% if user.university %}<span class="context-dot"></span>{{ user.university }}{% endif %}</div>{% if user.bio %}<p>{{ user.bio }}</p>{% endif %}</div>
+  </div>
+</div>
+<div class="section-heading"><h2>Записи пользователя</h2><span class="result-count">{{ posts|length|plural(['запись','записи','записей']) }}</span></div>
+<div class="profile-posts">
+{% if posts %}{% include "partials_posts.html" %}{% else %}<div class="empty-state"><span class="empty-icon">{{ icon('file-text') }}</span><h2>Пока нет записей</h2><p>{{ 'Добавьте свой первый конспект.' if g.user and g.user.id == user.id else 'Пользователь ещё ничего не опубликовал.' }}</p>{% if g.user and g.user.id == user.id %}<a class="button" href="{{ url_for('new_post') }}">{{ icon('plus') }} Новая запись</a>{% endif %}</div>{% endif %}
+</div>
+{% endblock %}

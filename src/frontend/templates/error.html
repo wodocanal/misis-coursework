@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}{{ heading }} — СтудБаза{% endblock %}
+{% block content %}
+<div class="empty-state error-page"><span class="empty-icon">{{ icon('circle-alert') }}</span><h1>{{ heading }}</h1><p>{{ description }}</p><a class="button" href="{{ url_for('feed') }}">{{ icon('arrow-left') }} К ленте</a></div>
+{% endblock %}

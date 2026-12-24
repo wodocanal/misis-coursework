@@ -1,0 +1,11 @@
+@keyframes pin {
+  0% { transform: translateY(0) }
+  36% { transform: translateY(-4px) rotate(6deg) }
+  100% { transform: translateY(0) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .save-button.just-saved .icon { animation: pin .26s var(--ease) }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important }
+}

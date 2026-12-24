@@ -1,6 +1,19 @@
 name: "coursework"
 
 services:
+    frontend:
+        build: ./src/frontend
+        volumes:
+            - ./src/frontend:/app:ro
+            - frontend_state:/state
+        ports:
+            - 127.0.0.1:8080:8080
+        environment:
+            API_URL: http://backend:8000/api/v1
+            SECRET_KEY: ${FRONTEND_SECRET_KEY:-}
+        depends_on:
+            - backend
+
     database: 
         image: postgres:18
         # container_name: database
@@ -39,4 +52,5 @@ services:
         command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 
 volumes:
+    frontend_state:
     pgdata:
